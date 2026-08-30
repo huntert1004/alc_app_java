@@ -1,0 +1,20 @@
+docker run --name alc_app -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=alc_app -p 3306:3306 -d mysql:latest
+
+
+
+CREATE TABLE Batches (
+
+ID int PRIMARY KEY AUTO_INCREMENT NOT NULL,
+Name varchar(255) NOT NULL,
+OriginalGravity float,
+FinalGravity float,
+ABV float,
+TitratableAcidity float,
+ResidiualSugar float,
+FreeSulfur float,
+FermantationDays int,
+AgeDays int,
+Sweetness int,
+Acidity
+
+);
