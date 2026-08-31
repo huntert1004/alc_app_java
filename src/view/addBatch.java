@@ -1,5 +1,5 @@
 package view;
-
+import model.IngredientList;
 import java.util.HashMap;
 import java.util.Map;
 import javafx.collections.ObservableList;
@@ -18,7 +18,7 @@ import controller.BatchController;
 
 public class addBatch {
 
-    private final Map<String, Float> ingredientList = new HashMap<>();
+    private final Map<String, IngredientList> ingredientList = new HashMap<>();
     private final ObservableList<String> ingredientDisplay = FXCollections.observableArrayList();
     private Scene scene;
 
@@ -59,13 +59,25 @@ public class addBatch {
         grid.add(ingredientAmountLabel, 0, 4);
         grid.add(ingredientAmountTextField, 1, 4);
 
+
+        // -------------------------
+        // Ingredient Label
+        // -------------------------
+
+        Label ingredientLabel = new Label("Label:");
+
+        TextField ingredientLabelTextField = new TextField();
+
+        grid.add(ingredientLabel, 0, 5);
+        grid.add(ingredientLabelTextField, 1, 5);
+
         // -------------------------
         // Add Ingredient Button
         // -------------------------
 
         Button addIngredientButton = new Button("Add Ingredient");
 
-        grid.add(addIngredientButton, 1, 5);
+        grid.add(addIngredientButton, 1, 6);
 
         // -------------------------
         // Ingredient List
@@ -75,9 +87,9 @@ public class addBatch {
 
         ingredientListView.setPrefHeight(150);
 
-        grid.add(new Label("Ingredients:"),0,5);
+        grid.add(new Label("Ingredients:"),0,6);
 
-        grid.add(ingredientListView,0,6,2,1);
+        grid.add(ingredientListView,0,7,2,1);
 
         // -------------------------
         // Add Ingredient Action
@@ -89,6 +101,8 @@ public class addBatch {
 
             String amountText = ingredientAmountTextField.getText().trim();
 
+            String amountLabel = ingredientLabelTextField.getText().trim();
+
             if (ingredientName.isEmpty() || amountText.isEmpty()) {
                 return;
             }
@@ -98,14 +112,15 @@ public class addBatch {
                 float amount = Float.parseFloat(amountText);
 
                 // Add to your Map
-                ingredientList.put(ingredientName,amount);
+                ingredientList.put(ingredientName,new IngredientList(amountLabel,amount));
 
                 // Add to the visible UI list
-                ingredientDisplay.add(ingredientName + " - " + amount);
+                ingredientDisplay.add(ingredientName + " - " + amountText + " " + amountLabel);
 
                 // Clear fields
                 ingredientNameTextField.clear();
                 ingredientAmountTextField.clear();
+                ingredientLabelTextField.clear();
 
             } catch (NumberFormatException exception) {
 
@@ -131,7 +146,7 @@ public class addBatch {
         grid.add(
                 saveButtonBox,
                 1,
-                7);
+                8);
 
         saveButton.setOnAction(e -> {
 
