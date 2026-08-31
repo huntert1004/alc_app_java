@@ -1,6 +1,7 @@
 
 package model;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -11,7 +12,7 @@ import java.sql.*;
 public class Batch extends Model {
 
     private String name;
-    private float og;
+    private Float og;
     private Float fg;
     private Map<String, IngredientList> ingredient_list = new HashMap<>();
     private Float abv;
@@ -31,11 +32,16 @@ public class Batch extends Model {
     private int body; // a rating between 1 - 10
     private int oq; // Overall Quality Definition: a rating between 1 - 10
 
-    public Batch(String n, float o, Map<String, IngredientList> il) {
-        ingredient_list = il;
+    public void setName(String n) {
         name = n;
-        og = o;
+    }
 
+    public void setOG(Float o) {
+        og = o;
+    }
+
+    public void setIngredienList(Map<String, IngredientList> il) {
+        ingredient_list = il;
     }
 
     public String getName() {
@@ -342,11 +348,11 @@ public class Batch extends Model {
                 try (ResultSet result = ingredientStatement.executeQuery()) {
 
                     while (result.next()) {
-                        
+
                         String ingredientName = result.getString("name");
                         float amount = result.getFloat("unit_amount");
                         String unit_label = result.getString("unit_label");
-                        IngredientList il = new IngredientList(unit_label,amount);
+                        IngredientList il = new IngredientList(unit_label, amount);
                         ingredient_list.put(
                                 ingredientName,
                                 il);
@@ -358,6 +364,26 @@ public class Batch extends Model {
             e.printStackTrace();
         }
 
+    }
+
+    public ArrayList<String> getBatches() {
+        ArrayList<String> batches = new ArrayList<String>();
+        String batchString = """
+                SELECT Name
+                FROM Batches;
+                """;
+
+        try (PreparedStatement batchStatement = connection.prepareStatement(batchString)) {
+            try (ResultSet result = batchStatement.executeQuery()) {
+                while (result.next()) {
+                    batches.add(result.getString("Name"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return batches;
     }
 
 };

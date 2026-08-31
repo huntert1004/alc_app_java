@@ -3,14 +3,23 @@ package controller;
 import model.Batch;
 import model.IngredientList;
 import java.util.Map;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 
 public class BatchController {
 
     public void submit(String n, float og, Map<String, IngredientList> ingredient_list) {
-        Batch b = new Batch(n, og, ingredient_list);
+        Batch b = new Batch();
+        b.setName(n);
+        b.setOG(og);
+        b.setIngredienList(ingredient_list);
         b.save();
+    }
+
+    public ArrayList<String> getBatchList(){
+        Batch b = new Batch();
+        return b.getBatches();
     }
 
 
