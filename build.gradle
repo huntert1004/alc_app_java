@@ -1,0 +1,31 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'org.openjfx.javafxplugin' version '0.1.0'
+}
+
+javafx {
+    version = "21.0.2"   // pick a JavaFX version matching your JDK
+    modules = ['javafx.controls', 'javafx.fxml']  // add others you use, e.g. javafx.media
+}
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.github.cdimascio:dotenv-java:3.2.0'
+    implementation 'com.mysql:mysql-connector-j:9.6.0'
+    
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+    }
+}
+
+application {
+    mainClass = 'Main'
+}

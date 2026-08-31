@@ -14,7 +14,29 @@ ResidiualSugar float,
 FreeSulfur float,
 FermantationDays int,
 AgeDays int,
-Sweetness int,
-Acidity
+Sweetness int CHECK (Sweetness > 0 AND Sweetness <= 10),
+Acidity int CHECK (Acidity > 0 AND Acidity <= 10),
+Aroma int CHECK (Aroma > 0 AND Aroma <= 10),
+Body int CHECK (Body > 0 AND Body <= 10),
+OverallQuality int CHECK (OverallQuality > 0 AND OverallQuality <= 10)
 
 );
+
+CREATE TABLE Ingredients (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    batch_id INT NOT NULL,
+    name VARCHAR(255) NOT NULL,
+    amount FLOAT NOT NULL,
+
+    CONSTRAINT fk_ingredient_batch
+        FOREIGN KEY (batch_id)
+        REFERENCES Batches(id)
+        ON DELETE CASCADE
+);
+
+
+
+ALTER TABLE Ingredients
+RENAME COLUMN amount to unit_amount;
+ALTER TABLE Ingredients
+ADD unit_label varchar(255);
