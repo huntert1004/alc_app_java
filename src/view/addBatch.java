@@ -16,13 +16,13 @@ import javafx.scene.control.ListView;
 import javafx.stage.Stage;
 import controller.BatchController;
 
-public class addBatch {
+public class AddBatch {
 
     private final Map<String, IngredientList> ingredientList = new HashMap<>();
     private final ObservableList<String> ingredientDisplay = FXCollections.observableArrayList();
     private Scene scene;
 
-    public addBatch() {
+    public AddBatch() {
         GridPane grid = new GridPane();
         grid.setAlignment(Pos.CENTER);
         grid.setHgap(10);
@@ -143,10 +143,7 @@ public class addBatch {
         saveButtonBox.getChildren().add(
                 saveButton);
 
-        grid.add(
-                saveButtonBox,
-                1,
-                8);
+        grid.add(saveButtonBox,1,8);
 
         saveButton.setOnAction(e -> {
 
@@ -163,14 +160,14 @@ public class addBatch {
 
             } catch (NumberFormatException exception) {
 
-                System.out.println(
-                        "OG must be a number.");
+                System.out.println("OG must be a number.");
             }
         });
 
         scene = new Scene(grid,500,600);
+        // figure out how im gonna call this scene from the original stage
+        stage.setScene(scene);
+        stage.show();
     }
-    public Scene getScene() {
-        return scene;
-    }
+    
 }

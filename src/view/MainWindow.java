@@ -3,7 +3,7 @@ package view;
 import java.util.ArrayList;
 import controller.BatchController;
 public class MainWindow {
-
+    private Scene scene;
     private final ArrayList<String> ingredientList = new ArrayList<String>();
     private final ObservableList<String> ingredientDisplay = FXCollections.observableArrayList();
     public MainWindow(){
@@ -28,6 +28,29 @@ public class MainWindow {
         for(String il : ingredientList){
             ingredientDisplay.add(il);
         }
+
+        Button addbatchbutton = new Button();
+        addbatchbutton.setText("Add Batch");
+        HBox saveButtonBox = new HBox(10);
+
+        saveButtonBox.setAlignment(Pos.BOTTOM_RIGHT);
+
+        saveButtonBox.getChildren().add(addbatchbutton);
+        
+        grid.add(saveButtonBox, 1, 3);
+
+        addbatchbutton.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent event) {
+                AddBatch ab = new AddBatch();
+            }
+        });
+
+        scene = new Scene(grid,500,600);
+
+    }
+    public void getScene(){
+        return scene;
 
     }
 }
