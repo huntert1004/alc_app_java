@@ -21,6 +21,12 @@ public class BatchController {
         Batch b = new Batch();
         return b.getBatches();
     }
+    public Batch getBatch(int id){
+        Batch b = new Batch();
+        b.load(id);
+        return b;
+
+    }
 
 
 };

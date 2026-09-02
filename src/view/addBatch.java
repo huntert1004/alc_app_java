@@ -1,5 +1,5 @@
 package view;
-import model.IngredientList;
+import model.IngredientList; //Have to make a ingrediantController
 import java.util.HashMap;
 import java.util.Map;
 import javafx.collections.ObservableList;
