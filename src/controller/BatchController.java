@@ -8,6 +8,7 @@ import java.util.HashMap;
 
 
 public class BatchController {
+    private final Map<String, IngredientList> ingredientList = new HashMap<>();
 
     public void submit(String n, float og, Map<String, IngredientList> ingredient_list) {
         Batch b = new Batch();
@@ -26,6 +27,9 @@ public class BatchController {
         b.load(id);
         return b;
 
+    }
+    public void addIngredient(String name, float amount, String label) {
+        ingredientList.put(name, new IngredientList(label, amount));
     }
 
 

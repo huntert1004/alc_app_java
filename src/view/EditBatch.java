@@ -18,8 +18,13 @@ import javafx.stage.Stage;
 
 public class EditBatch{
     public EditBatch(int id){
+
+        // Filling the object with data from database with the idenifier id
         BatchController bc = new BatchController();
         bc.getBatch(id);
+        
+        // Then rendering ui
+
         GridPane grid = new GridPane();
         grid.setAlignment(Pos.CENTER);
         grid.setHgap(10);
@@ -89,7 +94,8 @@ public class EditBatch{
         grid.add(new Label("Ingredients:"),0,6);
 
         grid.add(ingredientListView,0,7,2,1);
-
+        
+         
         // -------------------------
         // Add Ingredient Action
         // -------------------------

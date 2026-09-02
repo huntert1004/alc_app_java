@@ -16,4 +16,5 @@ public class IngredientList {
     public Float getUnitAmount() {
         return unit_amount;
     }
+    
 }

@@ -1,5 +1,5 @@
 package view;
-import model.IngredientList; //Have to make a ingrediantController
+ //Have to make call this from batch controller
 import java.util.HashMap;
 import java.util.Map;
 import javafx.collections.ObservableList;
@@ -18,7 +18,7 @@ import controller.BatchController;
 
 public class AddBatch {
 
-    private final Map<String, IngredientList> ingredientList = new HashMap<>();
+    private BatchController controller = new BatchController();
     private final ObservableList<String> ingredientDisplay = FXCollections.observableArrayList();
     private Scene scene;
 
@@ -108,24 +108,14 @@ public class AddBatch {
             }
 
             try {
-
                 float amount = Float.parseFloat(amountText);
-
-                // Add to your Map
-                ingredientList.put(ingredientName,new IngredientList(amountLabel,amount));
-
-                // Add to the visible UI list
+                controller.addIngredient(ingredientName, amount, amountLabel);
                 ingredientDisplay.add(ingredientName + " - " + amountText + " " + amountLabel);
-
-                // Clear fields
                 ingredientNameTextField.clear();
                 ingredientAmountTextField.clear();
                 ingredientLabelTextField.clear();
-
             } catch (NumberFormatException exception) {
-
-                System.out.println(
-                        "Amount must be a number.");
+                System.out.println("Amount must be a number.");
             }
         });
 
@@ -153,8 +143,8 @@ public class AddBatch {
 
                 float ogValue = Float.parseFloat(ogTextField.getText());
 
-                BatchController b = new BatchController();
-                b.submit(batchName, ogValue, ingredientList);
+                //BatchController b = new BatchController();
+                controller.submit(batchName, ogValue, ingredientList);
 
                 
 
