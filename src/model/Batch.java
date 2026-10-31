@@ -1,363 +1,149 @@
-
 package model;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
-
-import model.IngredientList;
-
-import java.sql.*;
+import java.time.LocalDate;
 
 public class Batch extends Model {
-
     private String name;
     private float og;
-    private Float fg;
+    private Float fg;                 // null until measured
+    private Float abv;                // null until FG is set
     private Map<String, IngredientList> ingredient_list = new HashMap<>();
-    private Float abv;
     private float ph;
-    private float ta; // Titratable acidity Definintion: This measures the total amount of titratable
-                      // acids in the beverage.
-    private float rs; // Reidentail Sugar Definition: The amount of sugar left over after
-                      // fermentation. (could be int)
-    private float free_sd; // Free Sulfer Dioxide Definition: The amount of free sulfur dioxide currently
-                           // available in the beverage.
-    private float total_sd; // Total Sulfur Dioxide
-    private int fd; // Fermentation Days
-    private int ad; // Amount of Days aged
-    private int sweetness; // a rating between 1 - 10
-    private int acidity; // a rating between 1 - 10
-    private int aroma; // a rating between 1 - 10
-    private int body; // a rating between 1 - 10
-    private int oq; // Overall Quality Definition: a rating between 1 - 10
+    private float ta;
+    private float rs;
+    private float total_sd;
+    private int fd;
+    private int ad;
+    private int sweetness;
+    private int acidity;
+    private int aroma;
+    private int body;
+    private int oq;
+    private LocalDate date_created;
 
     public Batch(String n, float o, Map<String, IngredientList> il) {
-        ingredient_list = il;
         name = n;
         og = o;
-
+        ingredient_list = il;
+        date_created = LocalDate.now();
     }
 
-    public String getName() {
-        return name;
+    
+    public String[] toCsvRow() {
+        return new String[] {
+            name,
+            String.valueOf(og),
+            fg == null ? "" : String.valueOf(fg),
+            abv == null ? "" : String.valueOf(abv),
+            String.valueOf(ph),
+            String.valueOf(ta),
+            String.valueOf(rs),
+            String.valueOf(total_sd),
+            String.valueOf(fd),
+            String.valueOf(ad),
+            String.valueOf(sweetness),
+            String.valueOf(acidity),
+            String.valueOf(aroma),
+            String.valueOf(body),
+            String.valueOf(oq),
+            date_created.toString(),
+            encodeIngredients(ingredient_list)
+        };
     }
 
-    public Map<String, IngredientList> getIngredientList() {
-        return ingredient_list;
+    
+    public static Batch fromCsvRow(String[] r) {
+        Map<String, IngredientList> ingredients =
+                r.length > 16 ? decodeIngredients(r[16]) : new HashMap<>();
+
+        Batch b = new Batch(r[0], Float.parseFloat(r[1]), ingredients);
+
+        if (!r[2].isEmpty()) b.setFG(Float.parseFloat(r[2]));   
+        b.setPH(Float.parseFloat(r[4]));
+        b.setTA(Float.parseFloat(r[5]));
+        b.setRS(Float.parseFloat(r[6]));
+        b.setTotalSo2(Float.parseFloat(r[7]));
+        b.setFermentationDays(Integer.parseInt(r[8]));
+        b.setAgingDays(Integer.parseInt(r[9]));
+        b.setSweetness(Integer.parseInt(r[10]));
+        b.setAcidity(Integer.parseInt(r[11]));
+        b.setAroma(Integer.parseInt(r[12]));
+        b.setBody(Integer.parseInt(r[13]));
+        b.setOverallQuality(Integer.parseInt(r[14]));
+        b.setDateCreated(LocalDate.parse(r[15]));
+        return b;
     }
 
-    public void setFG(float f) {
-        fg = f;
-        setABV();
-
-    }
-
-    public float getFG() {
-        return fg;
-    }
-
-    public void setABV() {
-        if (fg != null) {
-            abv = (og - fg) * 131.25f;
+    
+    private static String encodeIngredients(Map<String, IngredientList> map) {
+    StringBuilder sb = new StringBuilder();
+    for (var e : map.entrySet()) {
+        if (sb.length() > 0) sb.append(';');
+            sb.append(e.getKey()).append('|')
+            .append(e.getValue().getUnitLabel()).append('|')
+            .append(e.getValue().getUnitAmount());
         }
+        return sb.toString();
     }
 
-    public float getABV() {
-        return abv;
-    }
-
-    public void setPH(float p) {
-        ph = p;
-    }
-
-    public float getPH() {
-        return ph;
-    }
-
-    public float getTA() {
-        return ta;
-    }
-
-    public void setTA(float t) {
-        ta = t;
-    }
-
-    public void setRS(float r) {
-        rs = r;
-    }
-
-    public float getRS() {
-        return rs;
-    }
-
-    public float getOG() {
-        return og;
-    }
-
-    // -------------------------
-    // Total SO2
-    // -------------------------
-
-    public void setTotalSo2(float t) {
-        total_sd = t;
-    }
-
-    public float getTotalSo2() {
-        return total_sd;
-    }
-
-    // -------------------------
-    // Fermentation Days
-    // -------------------------
-
-    public void setFermentationDays(int f) {
-        fd = f;
-    }
-
-    public int getFermentationDays() {
-        return fd;
-    }
-
-    // -------------------------
-    // Aging Days
-    // -------------------------
-
-    public void setAgingDays(int a) {
-        ad = a;
-    }
-
-    public int getAgingDays() {
-        return ad;
-    }
-
-    // -------------------------
-    // Sweetness
-    // -------------------------
-
-    public void setSweetness(int s) {
-        sweetness = s;
-    }
-
-    public int getSweetness() {
-        return sweetness;
-    }
-
-    // -------------------------
-    // Acidity
-    // -------------------------
-
-    public void setAcidity(int a) {
-        acidity = a;
-    }
-
-    public int getAcidity() {
-        return acidity;
-    }
-
-    // -------------------------
-    // Aroma
-    // -------------------------
-
-    public void setAroma(int a) {
-        aroma = a;
-    }
-
-    public int getAroma() {
-        return aroma;
-    }
-
-    // -------------------------
-    // Body
-    // -------------------------
-
-    public void setBody(int b) {
-        body = b;
-    }
-
-    public int getBody() {
-        return body;
-    }
-
-    // -------------------------
-    // Overall Quality
-    // -------------------------
-
-    public void setOverallQuality(int q) {
-        oq = q;
-    }
-
-    public int getOverallQuality() {
-        return oq;
-    }
-
-    public void save() {
-
-        String batchSql = """
-                INSERT INTO Batches (Name, OriginalGravity)
-                VALUES (?, ?)
-                """;
-
-        String ingredientSql = """
-                INSERT INTO Ingredients (batch_id, name, unit_amount, unit_label)
-                VALUES (?, ?, ?, ?)
-                """;
-
-        try {
-            connection.setAutoCommit(false);
-
-            try (PreparedStatement batchStatement = connection.prepareStatement(
-                    batchSql,
-                    Statement.RETURN_GENERATED_KEYS)) {
-
-                batchStatement.setString(1, name);
-                batchStatement.setFloat(2, og);
-
-                batchStatement.executeUpdate();
-
-                try (ResultSet generatedKeys = batchStatement.getGeneratedKeys()) {
-
-                    if (generatedKeys.next()) {
-                        id = generatedKeys.getInt(1);
-                    } else {
-                        throw new SQLException(
-                                "Creating batch failed, no ID obtained.");
-                    }
-                }
-            }
-
-            try (PreparedStatement ingredientStatement = connection.prepareStatement(ingredientSql)) {
-
-                for (Map.Entry<String, IngredientList> ingredient : ingredient_list.entrySet()) {
-
-                    IngredientList details = ingredient.getValue();
-
-                    ingredientStatement.setInt(1, id);
-                    ingredientStatement.setString(2, ingredient.getKey());
-                    ingredientStatement.setFloat(3, details.getUnitAmount());
-                    ingredientStatement.setString(4, details.getUnitLabel());
-
-                    ingredientStatement.addBatch();
-                }
-
-                ingredientStatement.executeBatch();
-            }
-
-            connection.commit();
-
-        } catch (SQLException e) {
-
-            try {
-                connection.rollback();
-            } catch (SQLException rollbackException) {
-                rollbackException.printStackTrace();
-            }
-
-            e.printStackTrace();
-
-        } finally {
-
-            try {
-                connection.setAutoCommit(true);
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
+    private static Map<String, IngredientList> decodeIngredients(String s) {
+        Map<String, IngredientList> map = new HashMap<>();
+        if (s == null || s.isBlank()) return map;
+        for (String item : s.split(";")) {
+            String[] p = item.split("\\|", -1);
+            map.put(p[0], new IngredientList(p[1], Float.parseFloat(p[2])));
         }
-
+        return map;
     }
 
-    public void load(int batchId) {
+    
 
-        String batchSql = """
-                SELECT *
-                FROM Batches
-                WHERE id = ?
-                """;
+    public String getName() { return name; }
+    public float getOG() { return og; }
+    public Map<String, IngredientList> getIngredientList() { return ingredient_list; }
 
-        String ingredientSql = """
-                SELECT name, unit_amount, unit_label
-                FROM Ingredients
-                WHERE batch_id = ?
-                """;
+    public LocalDate getDateCreated() { return date_created; }
+    public void setDateCreated(LocalDate d) { date_created = d; }
 
-        try {
-            // -------------------------
-            // Load Batch
-            // -------------------------
-            try (PreparedStatement batchStatement = connection.prepareStatement(batchSql)) {
+    public Float getFG() { return fg; }
+    public void setFG(float f) { fg = f; setABV(); }
 
-                batchStatement.setInt(1, batchId);
+    public Float getABV() { return abv; }
+    public void setABV() { if (fg != null) abv = (og - fg) * 131.25f; }
 
-                try (ResultSet result = batchStatement.executeQuery()) {
+    public float getPH() { return ph; }
+    public void setPH(float p) { ph = p; }
 
-                    if (!result.next()) {
-                        throw new SQLException(
-                                "Batch with ID " + batchId + " not found.");
-                    }
+    public float getTA() { return ta; }
+    public void setTA(float t) { ta = t; }
 
-                    id = result.getInt("ID");
+    public float getRS() { return rs; }
+    public void setRS(float r) { rs = r; }
 
-                    name = result.getString("Name");
+    public float getTotalSo2() { return total_sd; }
+    public void setTotalSo2(float t) { total_sd = t; }
 
-                    og = result.getFloat("OriginalGravity");
+    public int getFermentationDays() { return fd; }
+    public void setFermentationDays(int f) { fd = f; }
 
-                    fg = result.getObject("FinalGravity", Float.class);
+    public int getAgingDays() { return ad; }
+    public void setAgingDays(int a) { ad = a; }
 
-                    abv = result.getFloat("ABV");
+    public int getSweetness() { return sweetness; }
+    public void setSweetness(int s) { sweetness = s; }
 
-                    ph = result.getFloat("pH");
+    public int getAcidity() { return acidity; }
+    public void setAcidity(int a) { acidity = a; }
 
-                    total_sd = result.getFloat("TotalSulfur");
+    public int getAroma() { return aroma; }
+    public void setAroma(int a) { aroma = a; }
 
-                    ta = result.getFloat("TitratableAcidity");
+    public int getBody() { return body; }
+    public void setBody(int b) { body = b; }
 
-                    rs = result.getFloat("ResidiualSugar");
-
-                    free_sd = result.getFloat("FreeSulfur");
-
-                    fd = result.getInt("FermantationDays");
-
-                    ad = result.getInt("AgeDays");
-
-                    sweetness = result.getInt("Sweetness");
-
-                    acidity = result.getInt("Acidity");
-
-                    aroma = result.getInt("Aroma");
-
-                    body = result.getInt("Body");
-
-                    oq = result.getInt("OverallQuality");
-                }
-            }
-
-            // -------------------------
-            // Load Ingredients
-            // -------------------------
-            // ingredient_list = new HashMap<>();
-
-            try (PreparedStatement ingredientStatement = connection.prepareStatement(ingredientSql)) {
-
-                ingredientStatement.setInt(1, batchId);
-
-                try (ResultSet result = ingredientStatement.executeQuery()) {
-
-                    while (result.next()) {
-                        
-                        String ingredientName = result.getString("name");
-                        float amount = result.getFloat("unit_amount");
-                        String unit_label = result.getString("unit_label");
-                        IngredientList il = new IngredientList(unit_label,amount);
-                        ingredient_list.put(
-                                ingredientName,
-                                il);
-                    }
-                }
-            }
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-
-    }
-
-};
+    public int getOverallQuality() { return oq; }
+    public void setOverallQuality(int q) { oq = q; }
+}
