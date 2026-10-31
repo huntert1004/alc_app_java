@@ -1,32 +1,50 @@
 package view;
-import javafx.scene.layout.VBox;
+
+import javafx.beans.property.ReadOnlyObjectWrapper;
+import javafx.beans.property.ReadOnlyStringWrapper;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.control.Button;
-import javafx.stage.Stage;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
+import model.Batch;
+import java.time.LocalDate;
+
+/** Pure UI: a table with an "Add Brew" button underneath. No logic. */
 public class MainWindow {
-    private TableView table = new TableView();
-    public MainWindow(){
-        Vbox main_layout = Vbox(10);
-        main_layout.setAlignment(Pos.CENTER);
-        TableColumn drink_name_col = new TableColumn("Drink Name");
-        TableColumn abv_col = new TableColumn("ABV");
-        TableColumn date_col = new TableColumn("Bottled Date");
-        TableColumn<Button> buttonColumn = new TableColumn<>("Action");
 
-        buttonColumn.setCellValueFactory(new Callback<TableColumn.CellDataFeatures< Button>, ObservableValue<Button>>() {
-            @Override
-            public ObservableValue<Button> call(CellDataFeatures<Person, Button> features) {
-                Button btn = new Button("Click Me");
-                btn.setOnAction(event -> {
-                    System.out.println("Button clicked for: " + features.getValue().getName());
-                });
-                return new SimpleObjectProperty<>(btn);
-            }
-        });
+    private final Scene scene;
+    private final TableView<Batch> table = new TableView<>();
+    private final Button addBrewButton = new Button("Add Brew");
 
-        
-        
-        table.getColumns().addAll(drink_name_col, abv_col, date_col, buttonColumn);
+    public MainWindow() {
+        TableColumn<Batch, String> nameCol = new TableColumn<>("Drink Name");
+        nameCol.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getName()));
+
+        TableColumn<Batch, Float> ogCol = new TableColumn<>("Original Gravity");
+        ogCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getOG()));
+
+        TableColumn<Batch, LocalDate> dateCreatedCol = new TableColumn<>("Date Created");
+        dateCreatedCol.setCellValueFactory(c -> new ReadOnlyObjectWrapper<>(c.getValue().getDateCreated()));
+
+        // Add more columns here later (ABV, Bottled Date, ...)
+        table.getColumns().add(nameCol);
+        table.getColumns().add(ogCol);
+        table.getColumns().add(dateCreatedCol);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        VBox.setVgrow(table, Priority.ALWAYS);
+
+        VBox root = new VBox(10, table, addBrewButton);
+        root.setAlignment(Pos.CENTER);
+        root.setPadding(new Insets(15));
+
+        scene = new Scene(root, 600, 450);
     }
+
+    public Scene getScene() { return scene; }
+    public TableView<Batch> getTable() { return table; }
+    public Button getAddBrewButton() { return addBrewButton; }
 }
